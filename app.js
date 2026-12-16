@@ -938,13 +938,23 @@ function normalizePlan(data) {
 
 /** Адрес функции для выбранного движка ИИ. */
 function planEndpoint() {
-  return state.aiEngine === "gemini" ? AI_ENDPOINT_GEMINI : AI_ENDPOINT;
+  // typeof — чтобы приложение не падало, если config.js не загрузился или адрес не задан
+  const claude = typeof AI_ENDPOINT === "string" ? AI_ENDPOINT : "";
+  const gemini = typeof AI_ENDPOINT_GEMINI === "string" ? AI_ENDPOINT_GEMINI : "";
+  return state.aiEngine === "gemini" ? gemini : claude;
+}
+
+/** Есть ли хотя бы один подключённый ИИ-движок. */
+function hasAiEngine() {
+  const claude = typeof AI_ENDPOINT === "string" && AI_ENDPOINT;
+  const gemini = typeof AI_ENDPOINT_GEMINI === "string" && AI_ENDPOINT_GEMINI;
+  return Boolean(claude || gemini);
 }
 
 /** Просит сервер составить план по цели через выбранный движок (Claude или Gemini). */
 async function requestPlan(goal) {
   const endpoint = planEndpoint();
-  if (!endpoint) throw new Error("Этот ИИ-помощник не подключён. Инструкция — в README.md.");
+  if (!endpoint) throw new Error("Этот ИИ-помощник сейчас не подключён. Создайте процесс вручную или выберите готовый сценарий.");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
@@ -2745,6 +2755,9 @@ function updateEngineButtons() {
   $("engine-gemini").className = state.aiEngine === "gemini" ? "pri sm" : "ghost sm";
 }
 
+// Если ИИ не подключён, кнопку не показываем — чтобы не было нерабочих элементов
+if (!hasAiEngine()) $("ai-btn").hidden = true;
+
 $("ai-btn").addEventListener("click", () => {
   $("ai-form").reset();
   $("ai-status").textContent = "";
@@ -2779,7 +2792,7 @@ $("ai-form").addEventListener("submit", async (event) => {
     if (error.name === "AbortError") {
       $("ai-status").textContent = "Ответ идёт слишком долго. Попробуйте ещё раз.";
     } else if (error instanceof TypeError) {
-      $("ai-status").textContent = "Не удалось связаться с сервером. Проверьте подключение функции (README.md).";
+      $("ai-status").textContent = "Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.";
     } else {
       $("ai-status").textContent = error.message;
     }
