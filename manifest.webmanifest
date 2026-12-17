@@ -1,0 +1,14 @@
+{
+  "name": "Шаги — сложное в понятные шаги",
+  "short_name": "Шаги",
+  "description": "Превращает сложные дела в понятные чек-листы.",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F5FA",
+  "theme_color": "#F2F5FA",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
